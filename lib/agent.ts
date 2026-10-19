@@ -1,4 +1,8 @@
-import { ToolLoopAgent } from "ai";
+import {
+  ToolLoopAgent,
+  type InferAgentUIMessage,
+  type UIToolInvocation,
+} from "ai";
 import {
   searchProducts,
   getAllCategories,
@@ -30,3 +34,7 @@ Tone:
 - Warm, helpful, and concise. Lead with the answer, keep replies short, and use a short list only when comparing several products. Never be pushy.`,
   tools: { searchProducts, getAllCategories, getProductDetails, returnOrder },
 });
+export type ShoppingAgentUIMessage = InferAgentUIMessage<typeof shoppingAgent>;
+export type SearchProductsToolInvocation = UIToolInvocation<
+  typeof searchProducts
+>;
