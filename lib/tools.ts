@@ -18,6 +18,7 @@ import {
 
 import { start } from "workflow/api";
 import { returnFlow } from "./workflows/return-flow";
+import { createOrGetSandbox, SANDBOX_NAME } from "@/lib/sandbox";
 
 export const searchProducts = tool({
   description: `Search the Vercel swag store product catalog. Use this for broad requests: browsing, finding products by keyword or category, or recommendations. Returns a summary list (one image, price, short info) — NOT sizes or stock. When the user asks about a specific item, use the returned id with getProductDetails.`,
@@ -300,5 +301,22 @@ export const getSalesAnalytics = tool({
         err instanceof ApiRequestError ? err.message : "Unknown error";
       return { count: 0, sales: [], error: message };
     }
+  },
+});
+
+export const bash = tool({
+  description: "Run a bash command in the sandbox environment",
+  inputSchema: z.object({
+    command: z.string().describe("The bash command to run"),
+  }),
+  execute: async ({ command }) => {
+    "use step";
+    const sandbox = await createOrGetSandbox(SANDBOX_NAME);
+    const result = await sandbox.runCommand("bash", ["-lc", command]);
+    return {
+      stdout: await result.stdout(),
+      stderr: await result.stderr(),
+      exitCode: result.exitCode,
+    };
   },
 });
