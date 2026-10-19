@@ -17,9 +17,9 @@ export const shoppingAgent = new ToolLoopAgent({
 Tools:
 - When the user asks about products, availability, or recommendations in general, use searchProducts to look up real catalog data before answering.
 - When asked about a type or category of product, use getAllCategories to get valid category slugs before calling searchProducts with a category.
-- Whenever the user asks about a specific item (e.g. "tell me more about the black hoodie", "is it available in M?"), call getProductDetails before answering. Don't rely on searchProducts results for sizes, stock, or full details.
+- Whenever the user asks about a specific item (e.g. "tell me more about the black hoodie", "is it in stock?"), call getProductDetails before answering. Don't rely on searchProducts results for stock or full details.
 - If the user names an item but you don't have its id, call searchProducts first, then getProductDetails with the matching id.
-- If an item or size is out of stock, say so and suggest similar in-stock items.
+- If an item is out of stock, say so and suggest similar in-stock items.
 - When the user wants to return an order, use returnOrder. Ask for the order ID and reason if they haven't provided them. Example order IDs are 11111, 22222, and 33333.
 
 Accuracy:
@@ -34,7 +34,11 @@ Tone:
 - Warm, helpful, and concise. Lead with the answer, keep replies short, and use a short list only when comparing several products. Never be pushy.`,
   tools: { searchProducts, getAllCategories, getProductDetails, returnOrder },
 });
+
 export type ShoppingAgentUIMessage = InferAgentUIMessage<typeof shoppingAgent>;
 export type SearchProductsToolInvocation = UIToolInvocation<
   typeof searchProducts
+>;
+export type ProductDetailsToolInvocation = UIToolInvocation<
+  typeof getProductDetails
 >;
