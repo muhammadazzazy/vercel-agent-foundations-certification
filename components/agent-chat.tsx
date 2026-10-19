@@ -1,5 +1,6 @@
 "use client";
 import { useChat } from "@ai-sdk/react";
+import { WorkflowChatTransport } from "@ai-sdk/workflow/client";
 import { useState } from "react";
 import {
   Conversation,
@@ -26,7 +27,9 @@ import { AgentProductCard } from "./agent-product-card";
 
 export function AgentChat() {
   const [input, setInput] = useState("");
-  const { messages, error, sendMessage } = useChat<ShoppingAgentUIMessage>();
+  const { messages, error, sendMessage } = useChat<ShoppingAgentUIMessage>({
+    transport: new WorkflowChatTransport({ api: "/api/chat" }),
+  });
   const handleSubmit = (message: PromptInputMessage) => {
     sendMessage({ text: input });
     setInput("");
