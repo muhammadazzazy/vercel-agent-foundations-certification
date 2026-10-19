@@ -5,12 +5,15 @@ import {
   createReturn,
   getCategories,
   getOrder,
+  getProductById,
   getProducts,
+  getProductStock,
   preauthorizeRefund,
   notifyReturnInProcess,
 } from "@/lib/api";
+
 export const searchProducts = tool({
-  description: `Search the Vercel swag store product catalog. Use this whenever the user asks about products, what the store sells, or wants recommendations. Optionally narrow results to a single category.`,
+  description: `Search the Vercel swag store product catalog. Use this for broad requests: browsing, finding products by keyword or category, or recommendations. Returns a summary list (one image, price, short info) — NOT sizes or stock. When the user asks about a specific item, use the returned id with getProductDetails.`,
   inputSchema: z.object({
     query: z
       .string()
@@ -49,6 +52,34 @@ export const searchProducts = tool({
       const message =
         err instanceof ApiRequestError ? err.message : "Unknown error";
       return { count: 0, products: [], error: message };
+    }
+  },
+});
+
+export const getProductDetails = tool({
+  description: `Get full details for ONE specific product by its id: full description, price, all images, available sizes, and live stock levels. Use this whenever the user asks about a particular item (e.g. "tell me more about the black hoodie", "is it available in M?", "is this in stock?"). If you only have a product name, call searchProducts first to find its id.`,
+  inputSchema: z.object({
+    productId: z
+      .string()
+      .describe("The product id, as returned by searchProducts."),
+  }),
+  execute: async ({ productId }) => {
+    try {
+      const [product, stock] = await Promise.all([
+        getProductById(productId),
+        getProductStock(productId),
+      ]);
+      if (!product) {
+        return { error: `No product found with id ${productId}` };
+      }
+      return {
+        ...product,
+        stock,
+      };
+    } catch (err) {
+      const message =
+        err instanceof ApiRequestError ? err.message : "Unknown error";
+      return { error: message };
     }
   },
 });
