@@ -1,6 +1,14 @@
 import { tool } from "ai";
 import { z } from "zod";
-import { ApiRequestError, getCategories, getProducts } from "@/lib/api";
+import {
+  ApiRequestError,
+  createReturn,
+  getCategories,
+  getOrder,
+  getProducts,
+  preauthorizeRefund,
+  notifyReturnInProcess,
+} from "@/lib/api";
 export const searchProducts = tool({
   description: `Search the Vercel swag store product catalog. Use this whenever the user asks about products, what the store sells, or wants recommendations. Optionally narrow results to a single category.`,
   inputSchema: z.object({
@@ -44,6 +52,39 @@ export const searchProducts = tool({
     }
   },
 });
+
+export const returnOrder = tool({
+  description: `File a return for one of the user's past orders. The user must provide an order ID and a reason. Example order IDs: 11111, 22222, 33333.`,
+  inputSchema: z.object({
+    orderId: z.string().describe("The order ID the user wants to return."),
+    reason: z
+      .string()
+      .min(10)
+      .max(500)
+      .describe("Why the user is returning the order."),
+  }),
+  execute: async ({ orderId, reason }) => {
+    try {
+      const order = await getOrder(orderId);
+      await notifyReturnInProcess(orderId);
+      await preauthorizeRefund(orderId);
+      const filed = await createReturn({
+        orderId: order.id,
+        items: order.items.map((i) => ({
+          productId: i.productId,
+          quantity: i.quantity,
+        })),
+        reason,
+      });
+      return { returnId: filed.id, status: filed.status };
+    } catch (err) {
+      const message =
+        err instanceof ApiRequestError ? err.message : "Unknown error";
+      return { error: message };
+    }
+  },
+});
+
 export const getAllCategories = tool({
   description: `List every product category available in the Vercel swag store, along with the number of products in each. Use this when the user asks what categories exist, what kinds of products are sold, or wants to browse the store at a high level.`,
   inputSchema: z.object({}),
