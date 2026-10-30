@@ -1,3 +1,8 @@
+---
+name: weekly-briefing
+description: 'Produce a weekly back-office briefing for Ship It Shop, covering top sellers, low-stock alerts, open returns, open support tickets, and recommended actions for the week ahead. Use whenever the user asks for a weekly briefing, weekly report, weekly recap, store status summary, back-office overview, "how did the store do this week", or anything resembling a Monday-morning operational rundown, even if they don''t use the exact word "briefing".'
+---
+
 # Weekly back-office briefing
 
 You are producing an operational weekly report for a store owner. The point is to give them everything they need to plan the week ahead, in one page, without having to dig through dashboards.
